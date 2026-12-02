@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  CLIENTE
+  ADMIN
+}
+
+enum ReservationStatus {
+  ATIVA
+  CANCELADA
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  email        String        @unique
+  senha        String
+  perfil       Role          @default(CLIENTE)
+  criadoEm     DateTime      @default(now())
+  reservations Reservation[]
+}
+
+model Car {
+  id           Int           @id @default(autoincrement())
+  marca        String
+  modelo       String
+  placa        String        @unique
+  ano          Int
+  valorDiaria  Decimal       @db.Decimal(10, 2)
+  criadoEm     DateTime      @default(now())
+  reservations Reservation[]
+}
+
+model Reservation {
+  id         Int               @id @default(autoincrement())
+  carId      Int
+  userId     Int
+  dataInicio DateTime
+  dataFim    DateTime
+  status     ReservationStatus @default(ATIVA)
+  criadoEm   DateTime          @default(now())
+  car        Car               @relation(fields: [carId], references: [id])
+  user       User              @relation(fields: [userId], references: [id])
+
+  @@index([carId, status])
+}
